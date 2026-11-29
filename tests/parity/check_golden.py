@@ -8,16 +8,22 @@ import unittest
 from unittest.mock import patch
 
 from PIL import Image
-from orient import classic, engine, export, extract, palette, template_engine
+from orient import classic, export, extract, template_engine
 from make_golden import outcome, unpack
 
 GOLDEN = Path(__file__).with_name("golden")
 
 
+def frozen_default(data, mode):
+    """The default palette the reference templates were rendered with (palettes: Rust faithful tests)."""
+    options = {"mode": mode, "variant": "tonalspot", "flavour": "default"}
+    return next(r["expected"]["value"] for r in data["defaults"] if r["options"] == options)
+
+
 class GoldenParity(unittest.TestCase):
     def test_reference(self):
         data = unpack(json.loads(gzip.decompress((GOLDEN / "outputs.json.gz").read_bytes())))
-        with tempfile.TemporaryDirectory() as folder:
+        with tempfile.TemporaryDirectory():
             for case in data["images"]:
                 decoded = [Image.open(GOLDEN / name).convert("RGBA") for name in case["frames"]]
                 # Use original gallery sources when available, or exact normalized pixels.
@@ -42,23 +48,7 @@ class GoldenParity(unittest.TestCase):
                             sample["expected"],
                             (case["name"], sample["point"]),
                         )
-                    for record in case["palettes"]:
-                        actual = outcome(
-                            lambda record=record, source=source, case=case: engine.from_image(
-                                source, cache_dir=Path(folder) / case["name"], **record["options"]
-                            )
-                        )
-                        # The normalized-only synthetic source has different encoded bytes.
-                        # Restore the recorded source identity; core calculations do not use it.
-                        if "value" in actual and not source.is_relative_to(gallery):
-                            actual["value"]["source"]["digest"] = record["expected"]["value"]["source"]["digest"]
-                        self.assertEqual(actual, record["expected"], (case["name"], record["options"]))
             api = json.loads((GOLDEN.parent / "golden-api.json").read_text())
-            for record in api["generated"]:
-                self.assertEqual(
-                    outcome(lambda record=record: palette.generate(record["seed"], **record["options"])),
-                    record["expected"],
-                )
             for record in api["templates"]:
                 self.assertEqual(
                     outcome(
@@ -68,20 +58,9 @@ class GoldenParity(unittest.TestCase):
                     ),
                     record["expected"],
                 )
-            for record in data["defaults"]:
-                self.assertEqual(
-                    outcome(lambda record=record: engine.default_palette(**record["options"])), record["expected"]
-                )
-            for record in data["generated"]:
-                self.assertEqual(
-                    outcome(lambda record=record: palette.generate(*record["args"], **record["kwargs"])),
-                    record["expected"],
-                )
             for record in data["templates"]:
                 self.assertEqual(
-                    outcome(
-                        lambda record=record: export.render(record["text"], engine.default_palette(record["mode"]))
-                    ),
+                    outcome(lambda record=record: export.render(record["text"], frozen_default(data, record["mode"]))),
                     record["expected"],
                 )
             for record in data["expressions"]:

@@ -211,13 +211,14 @@ class OrientTests(unittest.TestCase):
             self.assertEqual(len(option["swatches"]), 3)
             self.assertGreaterEqual(contrast(data["colours"]["onSurface"], option["surface"]), 4.5)
 
-    def test_balanced_neon_is_softer_while_vivid_and_source_remain_vivid(self):
+    def test_balanced_neon_is_faithful_like_vivid_and_source(self):
         seed = "d82dd1"
         balanced = generate(seed)
         vivid = generate(seed, variant="vibrant")
         self.assertEqual(balanced["overtone"], seed)
-        self.assertLess(lch(balanced["primary"])[1], lch(vivid["primary"])[1] - 0.025)
-        self.assertLessEqual(lch(balanced["primary"])[1], 0.195)
+        # The balanced palette is faithful: no chroma cap, so it matches the vibrant one.
+        self.assertLess(hue_distance(lch(balanced["primary"])[2], lch(seed)[2]), 2)
+        self.assertAlmostEqual(lch(balanced["primary"])[1], lch(vivid["primary"])[1], delta=0.01)
         self.assertGreaterEqual(contrast(balanced["onPrimary"], balanced["primary"]), 4.5)
 
     def test_frame_tint_varies_with_image_and_stays_readable(self):

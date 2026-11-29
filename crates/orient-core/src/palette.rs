@@ -199,6 +199,15 @@ pub fn background_policy(personality: &str, background: &Value) -> Result<(Strin
     };
     Ok((p.into(), background))
 }
+/// About one OKLab just-noticeable difference from grey: below it a companion is not a colour.
+const SALIENT_CHROMA: f64 = 0.02;
+/// Graphic counterparts of the text accents and their base roles, for consumers that lack them.
+pub const VIVID_ROLES: [(&str, &str); 4] = [
+    ("primaryVivid", "primary"),
+    ("secondaryVivid", "secondary"),
+    ("tertiaryVivid", "tertiary"),
+    ("onPrimaryVivid", "onPrimary"),
+];
 pub fn supporting_sources(seed: &str, candidates: &[Value], harmony: bool) -> Result<Vec<String>> {
     let seed = clean(seed)?;
     let records: Vec<Value> = candidates
@@ -225,10 +234,11 @@ pub fn supporting_sources(seed: &str, candidates: &[Value], harmony: bool) -> Re
     if !harmony {
         for c in records {
             let value = clean(crate::str_at(&c, "hex"))?;
-            let hue = lch(&value)?[2];
-            if std::iter::once(&seed)
-                .chain(chosen.iter())
-                .all(|v| hue_distance(hue, lch(v).unwrap()[2]) >= 18.0)
+            let [_, chroma, hue] = lch(&value)?;
+            if chroma >= SALIENT_CHROMA
+                && std::iter::once(&seed)
+                    .chain(chosen.iter())
+                    .all(|v| hue_distance(hue, lch(v).unwrap()[2]) >= 18.0)
             {
                 chosen.push(value);
             }
@@ -355,6 +365,10 @@ impl Accent<'_> {
                     _ => 0.35,
                 }
             }
+        }
+        // The source's own tone and chroma; readable() moves only the tone.
+        if accent_role && !self.soft && self.variant != "monochrome" && c >= 0.012 {
+            (lifted, lifted_chroma) = (light, c);
         }
         let accent = readable(&color(lifted, lifted_chroma, h), backgrounds, 4.5)?;
         let container_chroma = if self.dark && !self.soft {
@@ -553,8 +567,6 @@ pub fn generate(seed: &str, options: &Value) -> Result<Colors> {
         chroma = 0.0
     } else if soft {
         chroma = (chroma * 0.55).min(0.10)
-    } else if variant != "vibrant" {
-        chroma = chroma.min(0.19)
     }
     let mut tint = (chroma * 0.18).min(0.028);
     if flavour == "hard" {
@@ -702,14 +714,14 @@ pub fn generate(seed: &str, options: &Value) -> Result<Colors> {
         &bgs,
         "secondary",
         &secondary,
-        if soft { 0.5 } else { 0.85 },
+        if soft { 0.5 } else { 1.0 },
     )?;
     policy.family(
         &mut colors,
         &bgs,
         "tertiary",
         &tertiary,
-        if soft { 0.5 } else { 0.85 },
+        if soft { 0.5 } else { 1.0 },
     )?;
     policy.family(&mut colors, &bgs, "error", "df303e", 1.0)?;
     policy.family(&mut colors, &bgs, "success", "289563", 1.0)?;
@@ -817,6 +829,18 @@ pub fn generate(seed: &str, options: &Value) -> Result<Colors> {
         let value = foreground(text(&colors, role)?)?;
         put(&mut colors, format!("on{}", title(role)), value);
     }
+    let base = backgrounds(&colors, &["frame", "surface"])?;
+    let raised = backgrounds(&colors, &["surfaceContainerLow", "surfaceContainer"])?;
+    for role in ["primary", "secondary", "tertiary"] {
+        let value = vivid(
+            text(&colors, &format!("{role}PaletteKeyColor"))?,
+            &base,
+            &raised,
+        )?;
+        put(&mut colors, format!("{role}Vivid"), value);
+    }
+    let label = foreground(text(&colors, "primaryVivid")?)?;
+    put(&mut colors, "onPrimaryVivid", label);
     alias(&mut colors, "onBackground", "onSurface")?;
     alias(&mut colors, "text", "onSurface")?;
     alias(&mut colors, "subtext0", "onSurfaceVariant")?;

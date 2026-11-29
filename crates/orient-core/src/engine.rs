@@ -104,7 +104,7 @@ pub fn palette_options(analysis: &Value, options: &Value) -> Result<Value> {
         if result.iter().any(|r| r["name"] == name) {
             name.push_str(" tone");
         }
-        result.push(json!({"accent":seed,"name":name,"swatches":[colors["primary"],colors["secondary"],colors["tertiary"]],"surface":colors["frame"],"recommended":index==0,"coverage":candidate["coverage"],"location":candidate.get("location"),"regions":candidate.get("regions")}));
+        result.push(json!({"accent":seed,"name":name,"swatches":[colors["primaryVivid"],colors["secondaryVivid"],colors["tertiaryVivid"]],"surface":colors["frame"],"recommended":index==0,"coverage":candidate["coverage"],"location":candidate.get("location"),"regions":candidate.get("regions")}));
     }
     Ok(json!(result))
 }

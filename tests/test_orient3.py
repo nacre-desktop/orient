@@ -103,7 +103,7 @@ class Orient3Tests(unittest.TestCase):
             self.assertTrue(all(s["type"] == "observed" for s in result["roleSources"].values()))
             self.assertTrue(result["accessibility"]["textPasses"])
 
-    def test_light_accents_lift_shadow_pigments_without_changing_sources_or_body(self):
+    def test_light_accents_keep_shadow_pigments_without_changing_sources_or_body(self):
         p = self.home / "shadow-pigments.png"
         image = Image.new("RGB", (128, 80), "#202020")
         for i, hue in enumerate((20, 85, 250)):
@@ -119,7 +119,7 @@ class Orient3Tests(unittest.TestCase):
                 )
                 for role in ("primary", "secondary", "tertiary"):
                     light, chroma, hue = lch(data["colours"][role])
-                    self.assertGreaterEqual(light, 0.43, (personality, role, light))
+                    self.assertGreaterEqual(light, 0.2, (personality, role, light))  # a dark source keeps its tone
                     self.assertLessEqual(light, 0.60)
                     self.assertLess(
                         hue_distance(hue, lch(data["roleSources"][role]["sourceColor"])[2]),

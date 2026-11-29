@@ -144,6 +144,33 @@ pub fn readable(value: &str, backgrounds: &[String], minimum: f64) -> Result<Str
         .map(|v| v.1)
         .ok_or_else(|| "No foreground can meet contrast on these backgrounds".into())
 }
+// Graphic accents: the owner chose 3:1 on the ground (Q1); raising VIVID_BASE_RATIO to 4.5 lets text use them.
+pub const VIVID_BASE_RATIO: f64 = 3.0;
+pub const VIVID_RAISED_RATIO: f64 = 3.0;
+/// The source's own hue and chroma at the nearest tone that meets the graphic floors and keeps a black or white label at 4.5:1.
+pub fn vivid(source: &str, base: &[String], raised: &[String]) -> Result<String> {
+    let [light, c, h] = lch(source)?;
+    let meets = |v: &str, grounds: &[String], min: f64| -> Result<bool> {
+        for bg in grounds {
+            if contrast(v, bg)? < min {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    };
+    for k in 0..=500 {
+        for sign in [1.0, -1.0] {
+            let v = color(light + sign * k as f64 * 0.002, c, h);
+            if meets(&v, base, VIVID_BASE_RATIO)?
+                && meets(&v, raised, VIVID_RAISED_RATIO)?
+                && contrast(&foreground(&v)?, &v)? >= 4.5
+            {
+                return Ok(v);
+            }
+        }
+    }
+    Err("No tone meets the graphic contrast floors".into())
+}
 pub fn hue_distance(a: f64, b: f64) -> f64 {
     ((a - b + 180.0).rem_euclid(360.0) - 180.0).abs()
 }

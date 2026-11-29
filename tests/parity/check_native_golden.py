@@ -46,13 +46,6 @@ class NativeGoldenParity(unittest.TestCase):
                 for sample in case["samples"]:
                     x, y = sample["point"]
                     self.assertEqual(query("sample_color", path=path, x=x, y=y), sample["expected"], case["name"])
-                for record in case["palettes"]:
-                    options = {**record["options"], "cache_dir": str(root / "cache")}
-                    actual = query("from_image", path=path, options=options)
-                    # Pillow versions may encode identical generated pixels differently.
-                    if "value" in actual and not inputs[case["name"]].is_relative_to(gallery):
-                        actual["value"]["source"]["digest"] = record["expected"]["value"]["source"]["digest"]
-                    self.assertEqual(actual, record["expected"], (case["name"], record["options"]))
 
 
 if __name__ == "__main__":

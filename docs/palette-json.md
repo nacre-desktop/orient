@@ -25,6 +25,15 @@ Colors are opaque sRGB values. Common roles include `background`, `surface`,
 `term0` through `term15`. Additional roles and legacy aliases are emitted for
 portable templates. Use role names, not object key order.
 
+`primary`, `secondary` and `tertiary` keep the wallpaper's own hue and chroma;
+only the tone moves, to the nearest one that reads at 4.5:1 on every surface.
+`primaryVivid`, `secondaryVivid` and `tertiaryVivid` are the same colours for
+graphics (fills, borders, strokes): the nearest tone with at least 3:1 on `frame`
+and `surface` and on `surfaceContainerLow` and `surfaceContainer`, with
+`onPrimaryVivid` (black or white, at least 4.5:1) as the label on `primaryVivid`.
+They are optional; a consumer lacking one falls back to its base role
+(`palette::VIVID_ROLES`).
+
 The `source` object includes the absolute `path`, source-file SHA-256 `digest`,
 `seed`, `selected`, `candidates`, `families`, and `options`. Candidate/family
 records carry hex colors, fractional `coverage`, perceptual statistics, normalized

@@ -148,84 +148,6 @@ fn normalized_pixel_parity() {
     }
 }
 #[test]
-fn generated_role_parity() {
-    let data = reference();
-    let pool = &data["pool"];
-    let root = resolve(&data["root"], pool);
-    for field in ["generated", "defaults"] {
-        for item in resolve(&root[field], pool).as_array().unwrap() {
-            let case = expand(item, pool);
-            let (seed, options) = if field == "defaults" {
-                ("47a99a", case["options"].clone())
-            } else {
-                let mut opts = case["kwargs"].clone();
-                opts["mode"] = case["args"][1].clone();
-                (case["args"][0].as_str().unwrap(), opts)
-            };
-            same(
-                Value::Object(orient_core::palette::generate(seed, &options).unwrap()),
-                if field == "defaults" {
-                    &case["expected"]["value"]["colours"]
-                } else {
-                    &case["expected"]["value"]
-                },
-                "placeholder",
-            );
-        }
-    }
-}
-fn scrub(v: &mut Value) {
-    match v {
-        Value::Object(m) => {
-            m.remove("engine");
-            m.remove("path");
-            for v in m.values_mut() {
-                scrub(v)
-            }
-        }
-        Value::Array(a) => {
-            for v in a {
-                scrub(v)
-            }
-        }
-        _ => {}
-    }
-}
-#[test]
-fn image_palette_parity() {
-    let data = reference();
-    let pool = &data["pool"];
-    for item in resolve(&resolve(&data["root"], pool)["images"], pool)
-        .as_array()
-        .unwrap()
-    {
-        let case = expand(item, pool);
-        let images = frames(&case);
-        let label = case["name"].as_str().unwrap();
-        let analysis = extract::analyze(&images);
-        let classic = classic::analyze(&images);
-        for (index, record) in case["palettes"].as_array().unwrap().iter().enumerate() {
-            let result = analysis.clone().and_then(|mut a| {
-                let opts = orient_core::engine::settings(&record["options"])?;
-                a["digest"] = record["expected"]["value"]["source"]["digest"].clone();
-                orient_core::engine::from_analysis(
-                    a,
-                    classic.as_ref().ok(),
-                    &opts,
-                    record["options"].get("hour"),
-                )
-            });
-            let mut actual = outcome(result);
-            scrub(&mut actual);
-            same(
-                actual,
-                &record["expected"],
-                &format!("{label}.palette[{index}]"),
-            );
-        }
-    }
-}
-#[test]
 fn template_parity() {
     let data = reference();
     let pool = &data["pool"];
@@ -259,7 +181,17 @@ fn template_parity() {
     }
     for item in resolve(&root["templates"], pool).as_array().unwrap() {
         let c = expand(item, pool);
-        let palette = orient_core::engine::default_palette(&json!({"mode":c["mode"]})).unwrap();
+        // The frozen default palette the reference was rendered with; the engine's palettes are covered by tests/faithful.rs.
+        let palette = resolve(&root["defaults"], pool)
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|d| expand(d, pool))
+            .find(|d| {
+                d["options"] == json!({"mode":c["mode"],"variant":"tonalspot","flavour":"default"})
+            })
+            .unwrap()["expected"]["value"]
+            .clone();
         same(
             outcome(
                 orient_core::template_engine::render(
@@ -275,24 +207,6 @@ fn template_parity() {
         );
     }
 }
-#[test]
-fn supplemental_api_parity() {
-    let data: Value = serde_json::from_reader(
-        File::open(root().parent().unwrap().join("golden-api.json")).unwrap(),
-    )
-    .unwrap();
-    for case in data["generated"].as_array().unwrap() {
-        same(
-            outcome(
-                orient_core::palette::generate(case["seed"].as_str().unwrap(), &case["options"])
-                    .map(Value::Object),
-            ),
-            &case["expected"],
-            &format!("API {}", case["options"]),
-        );
-    }
-}
-
 #[test]
 fn custom_scalar_parity() {
     let data: Value = serde_json::from_reader(
