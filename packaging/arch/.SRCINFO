@@ -1,6 +1,6 @@
 pkgbase = orient
 	pkgdesc = Wallpaper colors, readable palettes and portable theme templates
-	pkgver = 0.1.0dev7
+	pkgver = 0.1.0dev8
 	pkgrel = 1
 	url = https://github.com/nacre-desktop/orient
 	arch = x86_64
@@ -18,7 +18,7 @@ pkgbase = orient
 	makedepends = cmake
 	optdepends = ffmpeg: video frame sampling
 	options = !lto
-	source = orient::git+https://github.com/nacre-desktop/orient.git#commit=d2cf2dad5bd9590121676cc5332052c523795718
+	source = orient::git+https://github.com/nacre-desktop/orient.git#commit=52e481ed909d21ee345a1189608e75b2c74f8504
 	sha256sums = SKIP
 
 pkgname = orient

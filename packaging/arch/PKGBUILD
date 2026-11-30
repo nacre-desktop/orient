@@ -1,8 +1,8 @@
 # Maintainer: siverteh <92440237+Siverteh@users.noreply.github.com>
 pkgbase=orient
 pkgname=('orient')
-pkgver=0.1.0dev7
-_pyver=0.1.0.dev7
+pkgver=0.1.0dev8
+_pyver=0.1.0.dev8
 pkgrel=1
 pkgdesc='Wallpaper colors, readable palettes and portable theme templates'
 arch=('x86_64' 'aarch64')
@@ -16,7 +16,7 @@ options=('!lto')
 makedepends=('python-build' 'python-installer' 'rust' 'python-maturin' 'lcms2' 'git' 'cmake')
 checkdepends=('ffmpeg' 'python' 'python-pillow')
 optdepends=('ffmpeg: video frame sampling')
-_revision=d2cf2dad5bd9590121676cc5332052c523795718
+_revision=52e481ed909d21ee345a1189608e75b2c74f8504
 _srcdir=orient
 source=("orient::git+${url}.git#commit=${_revision}")
 sha256sums=('SKIP')
