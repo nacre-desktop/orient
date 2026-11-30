@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased — 0.1.0-dev.7
+## Unreleased — 0.1.0-dev.8
+
+- Faithful colour by default: accents keep the wallpaper seed's own OKLCH hue and chroma (no 0.19
+  chroma cap, no forced lift), secondary and tertiary come from the wallpaper's real candidates
+  (chroma >= 0.02, same-hue fallback for near-monochrome images), and new graphics roles
+  `primaryVivid`, `secondaryVivid`, `tertiaryVivid` and `onPrimaryVivid` reach 3:1 at the seed's hue.
+
+## 0.1.0-dev.7
 
 - The Arch release ships only the native `orient` package. The Python library stays on
   PyPI, because its Pillow parity is pinned below Pillow 13 and Arch now carries 13.

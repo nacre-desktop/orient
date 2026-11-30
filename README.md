@@ -6,7 +6,7 @@
 <!-- media: media/orient-hero.gif — terminal: orient palette forest.jpg --personality natural | jq .colours.primary; then --personality pop; then orient export palette.json themes-dark && ls themes-dark -->
 <!-- media (extra): media/orient-personalities.png — one wallpaper, eight personalities, dark row and light row -->
 
-**Development preview · 0.1.0-dev.7 (source only).** The engine works and has regression tests;
+**Development preview · 0.1.0-dev.8 (source only).** The engine works and has regression tests;
 its public packaging/API is being stabilized before a 1.0 release.
 
 Orient is a Rust color engine with a Python library and a standalone CLI. It analyzes images or sampled
