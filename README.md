@@ -2,8 +2,8 @@
 <p align="center">Wallpaper colors. Readable palettes. Themes anywhere.</p>
 <p align="center"><a href="#use-orient-in-your-setup">Get started</a> · <a href="#what-it-does">Features</a> · <a href="#using-palettes-and-templates">Templates</a> · <a href="https://github.com/nacre-desktop/nacre">Nacre</a></p>
 
-<p align="center"><img src="docs/images/orient-wallpaper-palette.png" width="960" alt="Nacre forest wallpaper beside the dark semantic palette extracted by Orient"><br><em>Orient extracts a semantic palette from Nacre’s forest demo wallpaper.</em></p>
-<!-- media: media/orient-hero.gif — terminal: orient palette forest.jpg --personality natural | jq .colours.primary; then --personality pop; then orient export palette.json themes-dark && ls themes-dark -->
+<p align="center"><img src="docs/images/orient-wallpaper-palette.png" width="960" alt="Nacre's Celestial Jellyfish wallpaper beside the dark semantic palette extracted by Orient"><br><em>Orient extracts a semantic palette from Nacre’s Celestial Jellyfish demo wallpaper (W.carter, CC0).</em></p>
+<!-- media: media/orient-hero.gif — terminal: orient palette jellyfish.jpg --personality natural | jq .colours.primary; then --personality pop; then orient export palette.json themes-dark && ls themes-dark -->
 <!-- media (extra): media/orient-personalities.png — one wallpaper, eight personalities, dark row and light row -->
 
 **Development preview · 0.1.0-dev.8 (source only).** The engine works and has regression tests;
