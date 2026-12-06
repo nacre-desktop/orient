@@ -378,7 +378,12 @@ mod tests {
                         break;
                     }
                 }
-                Err(e) if e.kind() == std::io::ErrorKind::NotFound => break,
+                // ESRCH: reaped between open and read.
+                Err(e)
+                    if e.kind() == std::io::ErrorKind::NotFound || e.raw_os_error() == Some(3) =>
+                {
+                    break
+                }
                 Err(e) => panic!("cannot inspect descendant: {e}"),
             }
             assert!(Instant::now() < deadline, "descendant is still running");
